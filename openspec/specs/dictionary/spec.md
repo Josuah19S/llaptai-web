@@ -32,3 +32,17 @@ Los filtros son un drawer/sheet en móvil.
 
 - **WHEN** el viewport es móvil
 - **THEN** los filtros se abren desde un botón como sheet inferior
+
+### Requirement: favorites
+
+Se pueden marcar lemas como favoritos (estrella) persistidos en localStorage (`favorites:v1`); la vista tiene un filtro/pestaña "Favoritos" que lista solo los lemas marcados; se puede quitar de favoritos y ver un estado vacío claro.
+
+#### Scenario: marcar y ver favorito
+
+- **WHEN** el usuario marca un lema como favorito y abre la pestaña Favoritos
+- **THEN** el lema aparece en la lista de favoritos
+
+#### Scenario: sin favoritos
+
+- **WHEN** no hay favoritos y se abre la pestaña
+- **THEN** se muestra el estado vacío "Aún no tienes favoritos"

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
-import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { InlineScript } from "@/components/system/InlineScript";
 import { routing } from "@/i18n/routing";
 import { themeInitScript } from "@/lib/theme";
 import "../globals.css";
@@ -60,17 +61,14 @@ export default async function LocaleLayout({
       {/* Alto de viewport fijo: el scroll vive en <main> para que el chat pueda
           llenar el alto y su historial haga scroll interno. */}
       <body className="flex h-dvh flex-col overflow-hidden">
-        {/* Anti-FOUC: next/script beforeInteractive lo inyecta al HTML inicial
-            desde el servidor (un <script> crudo en JSX no se ejecuta en el
-            cliente y React lo advierte). */}
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: themeInitScript }}
-        />
+        {/* Anti-FOUC: InlineScript aplica el tema antes del paint sin el warning
+            de React (ver components/system/InlineScript.tsx). */}
+        <InlineScript html={themeInitScript} />
         <NextIntlClientProvider>
           <AppShell>{children}</AppShell>
         </NextIntlClientProvider>
+        {/* Vercel Web Analytics (se activa al desplegar en Vercel). */}
+        <Analytics />
       </body>
     </html>
   );

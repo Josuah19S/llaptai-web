@@ -24,9 +24,39 @@ test("traduce texto y muestra el resultado y el banner experimental", async ({ p
   await page.getByPlaceholder("Escribe el texto a traducir…").fill("casa vieja");
   await page.getByRole("button", { name: "Traducir" }).click();
 
-  await expect(page.getByText("jayasa uta")).toBeVisible();
+  // El resultado aparece también en "Traducciones recientes": se apunta al panel.
+  await expect(page.getByText("jayasa uta").first()).toBeVisible();
   await expect(page.getByText("63 ms")).toBeVisible();
   await expect(page.getByText("Resultado experimental")).toBeVisible();
+});
+
+test("comparte un enlace que reproduce la traducción", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/es/translate");
+
+  await page.getByPlaceholder("Escribe el texto a traducir…").fill("casa vieja");
+  await page.getByRole("button", { name: "Traducir" }).click();
+  await expect(page.getByText("jayasa uta").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Compartir" }).click();
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  expect(clip).toContain("/es/translate?q=casa%20vieja");
+  expect(clip).toContain("src=spa_Latn");
+  expect(clip).toContain("tgt=jqr_Latn");
+});
+
+test("la barra glotalizada inserta caracteres jaqaru en el texto", async ({ page }) => {
+  await page.goto("/es/translate");
+
+  const ta = page.getByPlaceholder("Escribe el texto a traducir…");
+  await ta.fill("mish");
+  await ta.click();
+  // Cursor al final y pulsa el botón del apóstrofo.
+  await page
+    .getByRole("group", { name: "Jaqaru" })
+    .getByRole("button", { name: "'", exact: true })
+    .click();
+  await expect(ta).toHaveValue("mish'");
 });
 
 test("cambiar el origen al idioma del destino intercambia la pareja (nunca jqr/jqr)", async ({
@@ -54,8 +84,10 @@ test("muestra alternativas del diccionario para una palabra única", async ({ pa
   await page.getByRole("button", { name: "Traducir" }).click();
 
   await expect(page.getByRole("heading", { name: "Alternativas del diccionario" })).toBeVisible();
-  await expect(page.getByRole("listitem").getByText("achaka", { exact: true })).toBeVisible();
-  await expect(page.getByRole("listitem").getByText("viejo", { exact: false })).toBeVisible();
+  // Se acota a la sección de alternativas (el historial repite el lema).
+  const alternatives = page.locator('section[aria-labelledby="alternatives-title"]');
+  await expect(alternatives.getByText("achaka", { exact: true })).toBeVisible();
+  await expect(alternatives.getByText("viejo", { exact: false })).toBeVisible();
 });
 
 test.describe("responsive 360px", () => {

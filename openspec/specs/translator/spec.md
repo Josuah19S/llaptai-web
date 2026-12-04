@@ -51,3 +51,35 @@ Si la entrada es una **palabra única**, bajo el resultado se muestran las alter
 
 - **WHEN** se traduce "achka" y existen lemas similares
 - **THEN** se listan las alternativas con su POS debajo del resultado
+
+### Requirement: share-link
+
+`/translate` lee `q`, `src` y `tgt` de la URL (enlace compartido) y reproduce la traducción en esa dirección al montar; un botón "Compartir" copia al portapapeles una URL con `q`, `src` y `tgt` del resultado actual.
+
+#### Scenario: enlace compartido
+
+- **WHEN** se abre `/translate?q=uta&src=jqr_Latn&tgt=spa_Latn`
+- **THEN** el panel traduce "uta" en dirección jaqaru→español automáticamente
+
+#### Scenario: copiar enlace
+
+- **WHEN** se pulsa "Compartir" con un resultado visible
+- **THEN** se copia una URL que, al abrirla, reproduce la misma traducción
+
+### Requirement: recent-history
+
+Las últimas traducciones se guardan en localStorage (`translations:v1`, máximo 20); la vista muestra una sección discreta "Traducciones recientes" que permite recargar una entrada; se puede borrar el historial.
+
+#### Scenario: reciente reutilizable
+
+- **WHEN** el usuario abre una entrada reciente
+- **THEN** el texto y la dirección se cargan y se traducen de nuevo
+
+### Requirement: glottal-input
+
+El Traductor incluye una barra de botones glotalizados (`'`, `''`, `cx`, `tx`, `tz`, `ch`, `nh`, `sh`, `ll`, `ñ` — según `jaqaru-ortography.csv`) bajo los paneles del traductor que inserta el carácter en la posición del cursor, para escribir jaqaru en móvil sin teclado especial (RNF-03). En móvil se muestra en 5 columnas × 2 filas; en desktop en una sola fila.
+
+#### Scenario: insertar apóstrofo
+
+- **WHEN** el usuario pulsa el botón `'` con el cursor al final de "mish"
+- **THEN** el texto pasa a ser "mish'"

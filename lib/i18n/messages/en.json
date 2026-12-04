@@ -47,7 +47,13 @@
       "inputTooLong": "The text exceeds 512 characters.",
       "generic": "The operation could not be completed. Please try again.",
       "rateLimited": "You reached the report limit (5 per minute). Please wait a moment."
-    }
+    },
+    "share": "Share",
+    "shared": "Link copied!",
+    "shareError": "Could not copy the link.",
+    "recent": "Recent translations",
+    "clearRecent": "Clear history",
+    "glottal": "Jaqaru"
   },
   "theme": {
     "toggle": "Toggle theme"
@@ -125,6 +131,15 @@
     },
     "errors": {
       "generic": "The operation could not be completed. Please try again."
-    }
+    },
+    "favorites": "Favorites",
+    "all": "All",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "noFavorites": "You have no favorites yet."
+  },
+  "health": {
+    "translateUnavailable": "The translation service is unavailable right now.",
+    "chatUnavailable": "Chat is unavailable right now."
   }
 }

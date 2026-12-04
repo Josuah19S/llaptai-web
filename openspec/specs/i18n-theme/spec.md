@@ -8,7 +8,7 @@ Internacionalización de la interfaz (ES default + EN + JAQARU, `next-intl`) y t
 
 ### Requirement: locales
 
-Locales `es` (default), `en`, `jqr` con `next-intl`; archivos `lib/i18n/messages/<locale>.json`; fallback `es`; **todo texto visible pasa por traducción** (sin strings hardcodeados), incluidas claves de diccionario, feedback y banner experimental.
+Locales `es` (default), `en`, `jqr` con `next-intl`; el catálogo `jqr` se puebla con coincidencias exactas del vocabulario jaqaru (palabras sueltas) y el resto cae a `es`; archivos `lib/i18n/messages/<locale>.json`; fallback `es`; **todo texto visible pasa por traducción** (sin strings hardcodeados), incluidas claves de diccionario, feedback y banner experimental.
 
 #### Scenario: cambio de idioma
 

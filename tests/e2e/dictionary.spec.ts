@@ -48,3 +48,22 @@ test("busca lemas, renderiza una tarjeta por lema y muestra el estado vacío", a
   await page.getByRole("button", { name: "Buscar" }).click();
   await expect(page.getByText("Sin resultados para «zzz»")).toBeVisible();
 });
+
+test("marca un lema como favorito y lo lista en la pestaña Favoritos", async ({ page }) => {
+  await page.goto("/es/dictionary");
+
+  await page.getByPlaceholder("Buscar lema…").fill("achka");
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(page.getByText("achka", { exact: true })).toBeVisible();
+
+  // Marca el primer lema como favorito (estrella).
+  await page.getByRole("button", { name: "Añadir a favoritos" }).first().click();
+
+  // La pestaña Favoritos lista solo el lema marcado.
+  await page.getByRole("button", { name: "Favoritos", exact: true }).click();
+  await expect(page.getByText("achka", { exact: true })).toBeVisible();
+
+  // Quitarlo deja el estado vacío.
+  await page.getByRole("button", { name: "Quitar de favoritos" }).first().click();
+  await expect(page.getByText("Aún no tienes favoritos.")).toBeVisible();
+});

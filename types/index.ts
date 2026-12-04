@@ -84,3 +84,13 @@ export type Session = {
   updatedAt: number;
   messages: { role: "user" | "assistant"; content: string; ts: number }[];
 };
+
+// Entrada del historial de traducciones recientes (localStorage).
+export type HistoryEntry = {
+  id: string;
+  text: string;
+  src: "spa_Latn" | "jqr_Latn";
+  tgt: "spa_Latn" | "jqr_Latn";
+  translation: string;
+  ts: number;
+};

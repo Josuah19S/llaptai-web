@@ -47,7 +47,13 @@
       "inputTooLong": "El texto supera los 512 caracteres.",
       "generic": "No se pudo completar la operación. Intenta de nuevo.",
       "rateLimited": "Alcanzaste el límite de reportes (5 por minuto). Espera un momento."
-    }
+    },
+    "share": "Compartir",
+    "shared": "¡Enlace copiado!",
+    "shareError": "No se pudo copiar el enlace.",
+    "recent": "Traducciones recientes",
+    "clearRecent": "Borrar historial",
+    "glottal": "Jaqaru"
   },
   "theme": {
     "toggle": "Cambiar tema"
@@ -125,6 +131,15 @@
     },
     "errors": {
       "generic": "No se pudo completar la operación. Intenta de nuevo."
-    }
+    },
+    "favorites": "Favoritos",
+    "all": "Todos",
+    "addFavorite": "Añadir a favoritos",
+    "removeFavorite": "Quitar de favoritos",
+    "noFavorites": "Aún no tienes favoritos."
+  },
+  "health": {
+    "translateUnavailable": "El servicio de traducción no está disponible en este momento.",
+    "chatUnavailable": "El chat no está disponible en este momento."
   }
 }

@@ -1,5 +1,24 @@
 {
   "locale": {
-    "jqr": "Jaqaru"
+    "jqr": "Jaqaru",
+    "label": "aru"
+  },
+  "chat": {
+    "you": "juma",
+    "close": "isht'a",
+    "save": "múshuku",
+    "send": "k''ita"
+  },
+  "translate": {
+    "dialog": {
+      "submit": "k''ita"
+    }
+  },
+  "dictionary": {
+    "search": "t''aja",
+    "clear": "pijchi",
+    "exampleDialog": {
+      "close": "isht'a"
+    }
   }
 }

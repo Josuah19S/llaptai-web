@@ -6,6 +6,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { applyTheme, getInitialTheme } from "@/lib/theme";
 import { BottomNav } from "./BottomNav";
+import { HealthBanner } from "./HealthBanner";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -67,6 +68,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Banda textil bajo el header, a todo el ancho. */}
       <div className="strip" aria-hidden="true" />
+
+      <HealthBanner />
 
       <main
         className={cn(

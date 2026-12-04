@@ -46,3 +46,12 @@ WCAG **AA**: contraste, foco visible, roles y labels accesibles, `prefers-reduce
 
 - **WHEN** se navega con lector de pantalla
 - **THEN** botones e inputs tienen nombre y rol accesibles
+
+### Requirement: health-status
+
+La web consulta `GET /health` y muestra un aviso discreto (no bloqueante) si el modelo no está cargado o el servicio no responde; el chat avisa si `llm_configured` es false.
+
+#### Scenario: modelo caído
+
+- **WHEN** `/health` responde `model_loaded=false` o falla
+- **THEN** se muestra un aviso discreto de servicio no disponible sin romper la UI

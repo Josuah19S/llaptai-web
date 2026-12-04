@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ApiError, postDictionary, postGenerate } from "@/lib/api";
+import { loadFavorites, saveFavorites, toggleFavorite, isFavorite } from "@/lib/favorites";
 import type { DictionaryEntry } from "@/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,6 +99,16 @@ export function DictionaryPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exampleLemma, setExampleLemma] = useState<string | null>(null);
+  // Carga perezosa de favoritos: solo en cliente (en SSR loadFavorites → []).
+  const [favorites, setFavorites] = useState<DictionaryEntry[]>(() => loadFavorites());
+  const [tab, setTab] = useState<"all" | "favorites">("all");
+
+  // Alterna el favorito de una tarjeta y persiste.
+  function handleToggleFavorite(entry: DictionaryEntry) {
+    const next = toggleFavorite(favorites, entry);
+    setFavorites(next);
+    saveFavorites(next);
+  }
 
   async function handleSearch(event: React.FormEvent) {
     event.preventDefault();
@@ -121,6 +132,52 @@ export function DictionaryPanel() {
     } finally {
       setLoading(false);
     }
+  }
+
+  // Tarjeta de lema con estrella de favorito; reutilizada por ambas pestañas.
+  function renderEntry(entry: DictionaryEntry) {
+    const fav = isFavorite(favorites, entry.id);
+    return (
+      <li key={entry.id} className="rounded-md border border-border bg-card px-3 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <p className="m-0 text-[1.1rem] font-bold leading-tight">{entry.jqr}</p>
+            <p className="m-0 text-[0.88rem] font-semibold italic text-muted-foreground">
+              {entry.esp}
+            </p>
+            {entry.pos && (
+              <span className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-accent">
+                {entry.pos}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-3.5">
+            <button
+              type="button"
+              onClick={() => handleToggleFavorite(entry)}
+              aria-label={fav ? t("removeFavorite") : t("addFavorite")}
+              aria-pressed={fav}
+              className="inline-grid min-h-11 min-w-11 place-items-center rounded-full text-xl leading-none text-accent hover:bg-muted"
+            >
+              {fav ? "★" : "☆"}
+            </button>
+            <Link
+              href={`/translate?q=${encodeURIComponent(entry.jqr)}`}
+              className="inline-flex min-h-11 items-center text-[0.68rem] font-bold uppercase tracking-[0.08em] text-primary underline"
+            >
+              {t("actions.translate")}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setExampleLemma(entry.jqr)}
+              className="inline-flex min-h-11 items-center text-[0.68rem] font-bold uppercase tracking-[0.08em] text-primary underline"
+            >
+              {t("actions.example")}
+            </button>
+          </div>
+        </div>
+      </li>
+    );
   }
 
   return (
@@ -163,76 +220,77 @@ export function DictionaryPanel() {
         <SearchFilters value={filters} onChange={setFilters} />
       </div>
 
-      {loading && (
-        <div className="mt-3.5 grid gap-2" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="h-14 rounded-md border border-border bg-muted motion-safe:animate-pulse"
-            />
-          ))}
-        </div>
-      )}
+      <div className="mt-3.5 flex gap-2">
+        <button
+          type="button"
+          aria-pressed={tab === "all"}
+          onClick={() => setTab("all")}
+          className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${
+            tab === "all"
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {t("all")}
+        </button>
+        <button
+          type="button"
+          aria-pressed={tab === "favorites"}
+          onClick={() => setTab("favorites")}
+          className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${
+            tab === "favorites"
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {t("favorites")}
+        </button>
+      </div>
 
-      {!loading && error && (
-        <p role="alert" className="mt-3.5 text-sm text-destructive">
-          {error}
-        </p>
-      )}
-
-      {!loading && !error && results !== null && (
+      {tab === "favorites" ? (
+        favorites.length === 0 ? (
+          <p className="mt-3.5 text-sm text-muted-foreground">{t("noFavorites")}</p>
+        ) : (
+          <ul className="mt-3.5 grid list-none gap-2 p-0">{favorites.map(renderEntry)}</ul>
+        )
+      ) : (
         <>
-          {results.length === 0 ? (
-            <p className="mt-3.5 text-sm text-muted-foreground">
-              {t("noResults", { query: searched })}
+          {loading && (
+            <div className="mt-3.5 grid gap-2" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-14 rounded-md border border-border bg-muted motion-safe:animate-pulse"
+                />
+              ))}
+            </div>
+          )}
+
+          {!loading && error && (
+            <p role="alert" className="mt-3.5 text-sm text-destructive">
+              {error}
             </p>
-          ) : (
+          )}
+
+          {!loading && !error && results !== null && (
             <>
-              <p className="mt-3.5 text-[0.78rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                {t("results", { count: total })}
+              {results.length === 0 ? (
+                <p className="mt-3.5 text-sm text-muted-foreground">
+                  {t("noResults", { query: searched })}
+                </p>
+              ) : (
+                <>
+                  <p className="mt-3.5 text-[0.78rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                    {t("results", { count: total })}
+                  </p>
+                  <ul className="mt-2 grid list-none gap-2 p-0">{results.map(renderEntry)}</ul>
+                </>
+              )}
+              <p className="mt-3.5 text-[0.68rem] tracking-[0.08em] text-muted-foreground">
+                {t("maxResults")}
               </p>
-              <ul className="mt-2 grid list-none gap-2 p-0">
-                {results.map((entry) => (
-                  <li
-                    key={entry.id}
-                    className="rounded-md border border-border bg-card px-3 py-2.5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2.5">
-                      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                        <p className="m-0 text-[1.1rem] font-bold leading-tight">{entry.jqr}</p>
-                        <p className="m-0 text-[0.88rem] font-semibold italic text-muted-foreground">
-                          {entry.esp}
-                        </p>
-                        {entry.pos && (
-                          <span className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-accent">
-                            {entry.pos}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-3.5">
-                        <Link
-                          href={`/translate?q=${encodeURIComponent(entry.jqr)}`}
-                          className="inline-flex min-h-11 items-center text-[0.68rem] font-bold uppercase tracking-[0.08em] text-primary underline"
-                        >
-                          {t("actions.translate")}
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => setExampleLemma(entry.jqr)}
-                          className="inline-flex min-h-11 items-center text-[0.68rem] font-bold uppercase tracking-[0.08em] text-primary underline"
-                        >
-                          {t("actions.example")}
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
             </>
           )}
-          <p className="mt-3.5 text-[0.68rem] tracking-[0.08em] text-muted-foreground">
-            {t("maxResults")}
-          </p>
         </>
       )}
 

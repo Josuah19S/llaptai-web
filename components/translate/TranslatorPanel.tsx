@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ApiError, postDictionary, postTranslate } from "@/lib/api";
-import type { DictionaryEntry } from "@/types";
+import type { DictionaryEntry, HistoryEntry } from "@/types";
+import { addHistory, clearHistory, loadHistory, saveHistory } from "@/lib/translation-history";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +13,10 @@ import { LangSelect, type Lang } from "./LangSelect";
 import { ErrorReportDialog } from "./ErrorReportDialog";
 
 const MAX_CHARS = 512;
+
+// RNF-03: marcas glotal (') y aspirada ('') + dígrafos/letras propias del jaqaru
+// (según jaqaru-ortography.csv: cx, tx, tz, ch, nh, sh, ll, ñ).
+const GLOTTAL = ["'", "''", "cx", "tx", "tz", "ch", "nh", "sh", "ll", "ñ"] as const;
 
 // Banner experimental persistente: banda zigzag de 4px en el borde superior.
 function ExperimentalBanner() {
@@ -28,6 +33,7 @@ function ExperimentalBanner() {
 
 export function TranslatorPanel() {
   const t = useTranslations("translate");
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const [src, setSrc] = useState<Lang>("spa_Latn");
   const [tgt, setTgt] = useState<Lang>("jqr_Latn");
@@ -41,19 +47,41 @@ export function TranslatorPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // Feedback del botón Compartir: "shared" o "shareError" durante ~2s.
+  const [shareMsg, setShareMsg] = useState<"shared" | "shareError" | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportSent, setReportSent] = useState(false);
   const [flip, setFlip] = useState(false);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  // Ref espejo para leer el historial actual sin depender del cierre de estado.
+  const historyRef = useRef<HistoryEntry[]>([]);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const prefilled = useRef(false);
 
-  // Enlace desde el diccionario: traduce el lema una vez al montar. El ?q=
-  // llega del diccionario (lema jaqaru), así que la dirección es jqr→es.
+  // Carga el historial una vez en cliente (evita desajuste de hidratación).
+  useEffect(() => {
+    const loaded = loadHistory();
+    historyRef.current = loaded;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial desde localStorage (solo cliente)
+    setHistory(loaded);
+  }, []);
+
+  // Al montar traduce el ?q= una vez. Los enlaces compartidos traen `src`/`tgt`
+  // válidos y reproducen su dirección; el enlace del diccionario (/translate?q=lema)
+  // no los trae, así que se asume jqr→es como antes.
   useEffect(() => {
     if (prefilled.current) return;
     const q = searchParams.get("q")?.slice(0, MAX_CHARS);
     if (!q) return;
     prefilled.current = true;
-    void runTranslate(q, { src: "jqr_Latn", tgt: "spa_Latn" });
+    const srcParam = searchParams.get("src");
+    const tgtParam = searchParams.get("tgt");
+    const valid = (v: string | null): v is Lang => v === "spa_Latn" || v === "jqr_Latn";
+    const dir =
+      valid(srcParam) && valid(tgtParam)
+        ? { src: srcParam, tgt: tgtParam }
+        : { src: "jqr_Latn" as Lang, tgt: "spa_Latn" as Lang };
+    void runTranslate(q, dir);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
@@ -64,6 +92,7 @@ export function TranslatorPanel() {
     setAlternatives([]);
     setError(null);
     setCopied(false);
+    setShareMsg(null);
     setReportSent(false);
     setResultSource("");
   }
@@ -92,6 +121,16 @@ export function TranslatorPanel() {
       setTranslation(res.translation);
       setLatency(res.latency_ms);
       setResultSource(value);
+      // Historial reciente: guarda esta traducción (dedup por text+src+tgt).
+      const nextHistory = addHistory(historyRef.current, {
+        text: value,
+        src: dir?.src ?? src,
+        tgt: dir?.tgt ?? tgt,
+        translation: res.translation,
+      });
+      historyRef.current = nextHistory;
+      saveHistory(nextHistory);
+      setHistory(nextHistory);
       // RF-01: si es una palabra única, busca alternativas en el diccionario.
       if (/^\S+$/.test(value)) {
         try {
@@ -128,6 +167,56 @@ export function TranslatorPanel() {
     // Las alternativas del diccionario son lemas jaqaru: dirección jqr→es.
     void runTranslate(lemma, { src: "jqr_Latn", tgt: "spa_Latn" });
   }
+
+  // Inserta un carácter jaqaru en la posición del cursor del textarea.
+  function insertGlottal(ch: string) {
+    const el = textRef.current;
+    const start = el?.selectionStart ?? text.length;
+    const end = el?.selectionEnd ?? text.length;
+    const next = (text.slice(0, start) + ch + text.slice(end)).slice(0, MAX_CHARS);
+    setText(next);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      const pos = Math.min(start + ch.length, next.length);
+      el.focus();
+      el.setSelectionRange(pos, pos);
+    });
+  }
+
+  // Copia una URL absoluta que reproduce esta traducción (sin navegar).
+  async function handleShare() {
+    if (!resultSource) return;
+    const url = `${window.location.origin}/${locale}/translate?q=${encodeURIComponent(
+      resultSource,
+    )}&src=${src}&tgt=${tgt}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareMsg("shared");
+    } catch {
+      setShareMsg("shareError");
+    }
+    setTimeout(() => setShareMsg(null), 2000);
+  }
+
+  function replayEntry(entry: HistoryEntry) {
+    setText(entry.text);
+    void runTranslate(entry.text, { src: entry.src, tgt: entry.tgt });
+  }
+
+  function handleClearHistory() {
+    const empty = clearHistory();
+    historyRef.current = empty;
+    saveHistory(empty);
+    setHistory(empty);
+  }
+
+  // Nombre legible del idioma para la línea de dirección del historial.
+  const langLabel = (l: Lang) => (l === "spa_Latn" ? t("languages.es") : t("languages.jqr"));
+
+  // Historial sin la entrada que ya se está mostrando como resultado actual.
+  const recentVisible = history.filter(
+    (e) => !(e.text === resultSource && e.src === src && e.tgt === tgt),
+  );
 
   return (
     <>
@@ -172,6 +261,7 @@ export function TranslatorPanel() {
           {/* Panel origen */}
           <div className="flex min-h-30 flex-col gap-1.5 p-3 md:border-r md:border-border">
             <Textarea
+              ref={textRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={MAX_CHARS}
@@ -225,6 +315,19 @@ export function TranslatorPanel() {
                   type="button"
                   variant="link"
                   size="sm"
+                  onClick={() => void handleShare()}
+                  className="h-auto min-h-11 p-0 text-[0.68rem] font-bold uppercase tracking-[0.08em] underline"
+                >
+                  {shareMsg === "shared"
+                    ? t("shared")
+                    : shareMsg === "shareError"
+                      ? t("shareError")
+                      : t("share")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
                   onClick={() => setReportOpen(true)}
                   className="h-auto min-h-11 p-0 text-[0.68rem] font-bold uppercase tracking-[0.08em] underline"
                 >
@@ -244,6 +347,24 @@ export function TranslatorPanel() {
               </p>
             )}
           </div>
+        </div>
+
+        {/* RNF-03: barra glotalizada — 5 columnas x 2 filas en móvil, una fila en desktop. */}
+        <div
+          className="mt-2 grid grid-cols-5 gap-1.5 border border-border bg-card p-2 md:grid-cols-10"
+          role="group"
+          aria-label={t("glottal")}
+        >
+          {GLOTTAL.map((ch) => (
+            <button
+              key={ch}
+              type="button"
+              onClick={() => insertGlottal(ch)}
+              className="min-h-11 rounded-md border border-border bg-card px-1 text-[0.95rem] font-bold text-primary hover:bg-muted"
+            >
+              {ch}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -273,6 +394,49 @@ export function TranslatorPanel() {
                   className="ml-auto min-h-11 text-[0.78rem] text-primary underline"
                 >
                   {t("translate")}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Historial reciente: discreto, oculto si está vacío. Se excluye la
+          traducción que ya se muestra arriba para no duplicarla. */}
+      {recentVisible.length > 0 && (
+        <section className="mt-6" aria-labelledby="recent-title">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 id="recent-title" className="text-[0.78rem] font-bold uppercase tracking-[0.14em]">
+              {t("recent")}
+            </h2>
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              onClick={handleClearHistory}
+              className="h-auto min-h-11 p-0 text-[0.68rem] font-bold uppercase tracking-[0.08em] underline"
+            >
+              {t("clearRecent")}
+            </Button>
+          </div>
+          <ul className="m-0 list-none border-t border-border p-0">
+            {recentVisible.map((entry) => (
+              <li key={entry.id} className="border-b border-border">
+                <button
+                  type="button"
+                  onClick={() => replayEntry(entry)}
+                  className="flex min-h-11 w-full flex-col items-start gap-0.5 px-0.5 py-2 text-left text-sm"
+                >
+                  <span className="flex flex-wrap items-baseline gap-1.5">
+                    <span className="font-semibold">{entry.text}</span>
+                    <span aria-hidden="true" className="text-muted-foreground">
+                      →
+                    </span>
+                    <span className="text-muted-foreground">{entry.translation}</span>
+                  </span>
+                  <span className="text-[0.68rem] uppercase tracking-[0.08em] text-muted-foreground">
+                    {langLabel(entry.src)} → {langLabel(entry.tgt)}
+                  </span>
                 </button>
               </li>
             ))}
