@@ -123,7 +123,7 @@ export function ChatWindow() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <SessionSidebar
         sessions={sessions}
         activeId={activeId}
@@ -133,80 +133,88 @@ export function ChatWindow() {
         onDelete={remove}
       />
 
-      {/* Columna de mensajes con scroll propio. */}
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto flex w-full max-w-[680px] flex-col gap-2.5 py-1">
-          {activeSession?.messages.map((message, i) => (
-            <MessageBubble key={i} role={message.role} content={message.content} />
-          ))}
-          {errorMsg && <MessageBubble role="error" content={errorMsg} />}
-          {pending && (
-            <div className="max-w-[86%] self-start border-l-2 border-border py-2 pl-3" role="status">
-              <TypingDots label={t("typing")} />
-            </div>
-          )}
-          {!activeSession?.messages.length && !pending && !errorMsg && (
-            <p className="m-0 py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
-          )}
-          <div ref={endRef} />
-        </div>
-      </div>
-
-      {/* Composer ancho, estilo ChatGPT: botón dentro abajo-derecha. */}
-      <div className="mt-2.5 border-t border-border pt-2.5">
-        {storageError && (
-          <p role="alert" className="m-0 mb-1.5 text-[0.7rem] text-destructive">
-            {t("errors.storage")}
-          </p>
-        )}
-
-        <label className="mb-1.5 flex items-center gap-1.5 text-[0.64rem] font-bold text-muted-foreground">
-          <span>{t("model")}:</span>
-          <select
-            value={currentModel}
-            onChange={(e) => activeId && setModel(activeId, e.target.value)}
-            disabled={models.length === 0}
-            className="bg-transparent p-0.5 text-[0.72rem] font-bold text-foreground"
-          >
-            {models.length > 0 ? (
-              models.map((model) => (
-                <option key={model} value={model}>
-                  {model}
-                </option>
-              ))
-            ) : (
-              <option value="">{t("modelDefault")}</option>
+      {/* Columna derecha (junto al sidebar en desktop): mensajes + composer. */}
+      <div className="flex min-h-0 flex-1 flex-col px-5 pb-[74px] md:px-7 md:pb-0">
+        {/* Columna de mensajes con scroll propio. */}
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto flex w-full max-w-[680px] flex-col gap-2.5 py-1">
+            {activeSession?.messages.map((message, i) => (
+              <MessageBubble key={i} role={message.role} content={message.content} />
+            ))}
+            {errorMsg && <MessageBubble role="error" content={errorMsg} />}
+            {pending && (
+              <div
+                className="max-w-[86%] self-start border-l-2 border-border py-2 pl-3"
+                role="status"
+              >
+                <TypingDots label={t("typing")} />
+              </div>
             )}
-          </select>
-        </label>
-
-        <div className="rounded border border-border bg-card p-2 focus-within:border-ring">
-          <Textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={handleKeyDown}
-            maxLength={MAX_CHARS}
-            rows={1}
-            placeholder={t("placeholder")}
-            aria-label={t("placeholder")}
-            className="max-h-40 min-h-11 resize-none border-0 bg-transparent p-0 text-base font-semibold shadow-none focus-visible:ring-0"
-          />
-          <div className="mt-1.5 flex items-center justify-between gap-2.5">
-            <span className="text-[0.62rem] font-bold text-muted-foreground">
-              {t("counter", { n: text.length, max: MAX_CHARS })}
-            </span>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => void handleSubmit()}
-              disabled={!text.trim() || pending}
-              className="h-10 rounded-full px-5"
-            >
-              {t("send")}
-            </Button>
+            {!activeSession?.messages.length && !pending && !errorMsg && (
+              <p className="m-0 py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
+            )}
+            <div ref={endRef} />
           </div>
         </div>
-        <p className="mt-1 text-right text-[0.62rem] text-muted-foreground">{t("enterHint")}</p>
+
+        {/* Composer ancho, estilo ChatGPT: botón dentro abajo-derecha. */}
+        <div className="mt-2.5 border-t border-border pt-2.5">
+          {storageError && (
+            <p role="alert" className="m-0 mb-1.5 text-[0.7rem] text-destructive">
+              {t("errors.storage")}
+            </p>
+          )}
+
+          <label className="mb-1.5 flex items-center gap-1.5 text-[0.64rem] font-bold text-muted-foreground">
+            <span>{t("model")}:</span>
+            <select
+              value={currentModel}
+              onChange={(e) => activeId && setModel(activeId, e.target.value)}
+              disabled={models.length === 0}
+              className="rounded-full border border-border bg-card px-2 py-1 text-[0.72rem] font-bold text-foreground"
+            >
+              {models.length > 0 ? (
+                models.map((model) => (
+                  <option key={model} value={model} className="bg-card text-foreground">
+                    {model}
+                  </option>
+                ))
+              ) : (
+                <option value="" className="bg-card text-foreground">
+                  {t("modelDefault")}
+                </option>
+              )}
+            </select>
+          </label>
+
+          <div className="rounded border border-border bg-card p-2 focus-within:border-ring">
+            <Textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={handleKeyDown}
+              maxLength={MAX_CHARS}
+              rows={1}
+              placeholder={t("placeholder")}
+              aria-label={t("placeholder")}
+              className="max-h-40 min-h-11 resize-none border-0 bg-transparent p-0 text-base font-semibold shadow-none focus-visible:ring-0"
+            />
+            <div className="mt-1.5 flex items-center justify-between gap-2.5">
+              <span className="text-[0.62rem] font-bold text-muted-foreground">
+                {t("counter", { n: text.length, max: MAX_CHARS })}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void handleSubmit()}
+                disabled={!text.trim() || pending}
+                className="h-10 rounded-full px-5"
+              >
+                {t("send")}
+              </Button>
+            </div>
+          </div>
+          <p className="mt-1 text-right text-[0.62rem] text-muted-foreground">{t("enterHint")}</p>
+        </div>
       </div>
     </div>
   );

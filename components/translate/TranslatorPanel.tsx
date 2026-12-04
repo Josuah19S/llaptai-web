@@ -129,7 +129,10 @@ export function TranslatorPanel() {
           <LangSelect
             value={src}
             onChange={(value) => {
+              // Par ES↔JQR: si se elige el idioma del otro lado, se intercambia
+              // la pareja (nunca puede quedar jqr/jqr ni es/es).
               setSrc(value);
+              if (value === tgt) setTgt(src);
               resetResult();
             }}
             label={t("sourceLanguage")}
@@ -149,6 +152,7 @@ export function TranslatorPanel() {
             value={tgt}
             onChange={(value) => {
               setTgt(value);
+              if (value === src) setSrc(tgt);
               resetResult();
             }}
             label={t("targetLanguage")}

@@ -13,12 +13,17 @@ Locales `es` (default), `en`, `jqr` con `next-intl`; archivos `lib/i18n/messages
 
 ### Requirement: theme
 
-Tokens CSS del tema (variables en `:root` y `[data-theme="dark"]`); respeta `prefers-color-scheme` en la primera visita; toggle persistido en localStorage; contraste **WCAG AA** en ambos modos.
+Tokens CSS del tema (variables en `:root` y `.dark`); el tema inicial es **light** salvo preferencia guardada en localStorage (`prefers-color-scheme` se ignora); toggle persistido en localStorage; contraste **WCAG AA** en ambos modos.
 
-#### Scenario: primera visita en sistema dark
+#### Scenario: primera visita
 
-- **WHEN** un usuario con sistema dark abre la web por primera vez
-- **THEN** el tema inicial es dark
+- **WHEN** un usuario abre la web por primera vez (sin preferencia guardada)
+- **THEN** el tema inicial es light, sin importar el tema de su sistema
+
+#### Scenario: cambio de idioma conserva el tema
+
+- **WHEN** el usuario con tema dark guardado cambia de idioma con el LocaleSwitcher
+- **THEN** la interfaz sigue en dark (el shell re-aplica el tema guardado al remontar el layout)
 
 ### Requirement: animations
 

@@ -25,7 +25,14 @@ type Props = {
 type DialogState = { type: "rename" | "delete"; id: string } | null;
 
 // Sidebar de sesiones: columna fija en desktop (≥md) y drawer deslizante en móvil.
-export function SessionSidebar({ sessions, activeId, onSelect, onCreate, onRename, onDelete }: Props) {
+export function SessionSidebar({
+  sessions,
+  activeId,
+  onSelect,
+  onCreate,
+  onRename,
+  onDelete,
+}: Props) {
   const t = useTranslations("chat");
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -70,8 +77,9 @@ export function SessionSidebar({ sessions, activeId, onSelect, onCreate, onRenam
       <aside
         aria-label={t("sessions")}
         className={cn(
+          // Móvil: drawer fijo; desktop: columna en flujo bajo el header.
           "fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-border bg-card p-4",
-          "motion-safe:transition-transform md:translate-x-0",
+          "motion-safe:transition-transform md:static md:z-auto md:shrink-0 md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -104,8 +112,13 @@ export function SessionSidebar({ sessions, activeId, onSelect, onCreate, onRenam
           {sessions.map((session) => (
             <li
               key={session.id}
+              // Toda la fila selecciona la sesión; ✎/✕ frenan la propagación.
+              onClick={() => {
+                onSelect(session.id);
+                setOpen(false);
+              }}
               className={cn(
-                "flex items-center gap-1 rounded px-2 py-1.5 hover:bg-muted",
+                "flex cursor-pointer items-center gap-1 rounded px-2 py-1.5 hover:bg-muted",
                 session.id === activeId && "text-primary italic",
               )}
             >
@@ -122,7 +135,10 @@ export function SessionSidebar({ sessions, activeId, onSelect, onCreate, onRenam
               <button
                 type="button"
                 aria-label={t("rename")}
-                onClick={() => openRename(session)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openRename(session);
+                }}
                 className="shrink-0 rounded p-1 text-muted-foreground hover:text-foreground"
               >
                 ✎
@@ -130,7 +146,10 @@ export function SessionSidebar({ sessions, activeId, onSelect, onCreate, onRenam
               <button
                 type="button"
                 aria-label={t("delete")}
-                onClick={() => setDialog({ type: "delete", id: session.id })}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDialog({ type: "delete", id: session.id });
+                }}
                 className="shrink-0 rounded p-1 text-muted-foreground hover:text-destructive"
               >
                 ✕

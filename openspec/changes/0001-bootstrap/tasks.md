@@ -17,7 +17,7 @@
 
 ## 2. Shell (M1)
 
-- [x] 2.1 Tokens del tema en `globals.css` (HSL shadcn) + `lib/theme.ts` (data-theme + prefers-color-scheme + persistencia) + `ThemeToggle`
+- [x] 2.1 Tokens del tema en `globals.css` (formato shadcn) + `lib/theme.ts` (clase `.dark`, light por defecto, persistencia) + `ThemeToggle`
 - [x] 2.2 i18n `next-intl` (es/en/jqr, fallback es) + `LocaleSwitcher`
 - [x] 2.3 `AppShell` + header + `BottomNav` mobile-first (touch targets ≥ 44px, inputs 16px)
 - [x] 2.4 `lib/api.ts` (fetch wrappers, X-API-Key, timeouts, errores tipados) + `types/index.ts`

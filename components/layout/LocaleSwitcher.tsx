@@ -23,7 +23,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
       )}
     >
       {routing.locales.map((code) => (
-        <option key={code} value={code}>
+        <option key={code} value={code} className="bg-card text-foreground">
           {t(code)}
         </option>
       ))}

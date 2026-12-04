@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -53,8 +54,14 @@ export default async function LocaleLayout({
       {/* Alto de viewport fijo: el scroll vive en <main> para que el chat pueda
           llenar el alto y su historial haga scroll interno. */}
       <body className="flex h-dvh flex-col overflow-hidden">
-        {/* Anti-FOUC: fija el tema antes de pintar. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Anti-FOUC: next/script beforeInteractive lo inyecta al HTML inicial
+            desde el servidor (un <script> crudo en JSX no se ejecuta en el
+            cliente y React lo advierte). */}
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
         <NextIntlClientProvider>
           <AppShell>{children}</AppShell>
         </NextIntlClientProvider>

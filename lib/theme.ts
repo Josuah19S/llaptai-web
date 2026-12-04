@@ -4,16 +4,14 @@ export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "llaptai-theme";
 
-// Lee el tema guardado; si no hay, respeta prefers-color-scheme del sistema.
+// Lee el tema guardado; sin preferencia guardada el default es claro
+// (decisión del autor: light por defecto, se ignora prefers-color-scheme).
 export function getInitialTheme(): Theme {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "light" || stored === "dark") return stored;
   } catch {
     // localStorage puede fallar (modo privado, datos bloqueados)
-  }
-  if (typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-    return "dark";
   }
   return "light";
 }
@@ -36,4 +34,4 @@ export function toggleTheme(): Theme {
 }
 
 // Script inline para el <head>: fija .dark antes del paint y evita el flash.
-export const themeInitScript = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}if(t==="dark"){document.documentElement.classList.add("dark");}}catch(e){}})();`;
+export const themeInitScript = `(function(){try{if(localStorage.getItem("${STORAGE_KEY}")==="dark"){document.documentElement.classList.add("dark");}}catch(e){}})();`;

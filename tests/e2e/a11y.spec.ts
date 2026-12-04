@@ -32,7 +32,8 @@ for (const path of VIEWS) {
   test(`sin violaciones críticas de accesibilidad en ${path}`, async ({ page }) => {
     await mockApi(page);
     await page.goto(path);
-    await page.getByRole("heading", { level: 1 }).first().waitFor();
+    // El chat ya no tiene <h1> propio (header del shell): se espera al main.
+    await page.locator("main").waitFor();
 
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
