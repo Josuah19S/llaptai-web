@@ -31,7 +31,7 @@ Mientras espera la respuesta: **3 puntos animados**; sin streaming.
 
 ### Requirement: sessions
 
-Sidebar de sesiones: **crear, renombrar, eliminar, seleccionar**; título autogenerado desde el primer mensaje del usuario; persistencia en localStorage con esquema versionado `sessions:v1`, cap de tamaño y manejo de errores de cuota; en móvil es un drawer (`MobileDrawer`).
+Sidebar de sesiones: **crear, renombrar, eliminar, seleccionar**; título autogenerado desde el primer mensaje del usuario; persistencia en localStorage con esquema versionado `sessions:v1`, cap de tamaño y manejo de errores de cuota; en móvil es un drawer integrado en `SessionSidebar`.
 
 #### Scenario: persistencia
 

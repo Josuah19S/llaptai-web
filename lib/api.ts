@@ -17,8 +17,9 @@ import type {
   TranslateResponse,
 } from "@/types";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
-export const API_KEY = process.env.NEXT_PUBLIC_APP_API_KEY ?? "";
+// Solo uso interno (ver nota de seguridad en la cabecera del archivo).
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+const API_KEY = process.env.NEXT_PUBLIC_APP_API_KEY ?? "";
 
 // El LLM puede tardar; estas rutas usan un timeout más holgado.
 const LLM_TIMEOUT_MS = 30000;

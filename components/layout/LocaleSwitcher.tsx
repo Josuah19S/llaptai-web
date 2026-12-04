@@ -16,7 +16,10 @@ export function LocaleSwitcher({ className }: { className?: string }) {
     <select
       aria-label={t("label")}
       value={locale}
-      onChange={(event) => router.replace(pathname, { locale: event.target.value })}
+      onChange={(event) => {
+        // Conserva los query params (p. ej. ?q= del traductor) al cambiar de idioma.
+        router.replace(`${pathname}${window.location.search}`, { locale: event.target.value });
+      }}
       className={cn(
         "min-h-11 rounded-full border border-border bg-transparent px-3 text-base text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className,

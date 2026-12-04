@@ -51,7 +51,7 @@ export function BottomNav() {
 
   return (
     <nav
-      aria-label="Navegación principal"
+      aria-label={t("ariaLabel")}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card md:hidden"
     >
       <span className="strip strip--footer block" aria-hidden="true" />
@@ -68,9 +68,7 @@ export function BottomNav() {
               )}
             >
               <NavIcon name={key} />
-              <span className="text-[0.6rem] font-bold uppercase tracking-[0.08em]">
-                {t(key)}
-              </span>
+              <span className="text-[0.62rem] font-bold uppercase tracking-[0.08em]">{t(key)}</span>
             </Link>
           );
         })}

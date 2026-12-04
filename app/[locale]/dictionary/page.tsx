@@ -14,7 +14,7 @@ export default async function DictionaryPage({ params }: { params: Promise<{ loc
 
   return (
     <section>
-      <p className="m-0 text-[0.7rem] font-bold uppercase tracking-[0.22em] text-accent">
+      <p className="m-0 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-accent">
         {t("dictionary.overline")}
       </p>
       <h1 className="mt-0.5 mb-4 text-[1.35rem] font-semibold leading-tight tracking-tight">

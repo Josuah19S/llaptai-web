@@ -23,7 +23,7 @@ export function LangSelect({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value as Lang)}
-      className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-border bg-card px-2.5 py-1.5 text-base uppercase tracking-[0.06em]"
+      className="min-h-11 min-w-0 flex-1 rounded-[3px] border border-border bg-card px-2.5 py-1.5 text-base uppercase tracking-[0.08em]"
     >
       <option value="spa_Latn">{t("languages.es")}</option>
       <option value="jqr_Latn">{t("languages.jqr")}</option>

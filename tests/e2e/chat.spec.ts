@@ -13,6 +13,29 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test("clickear el li de una sesión inactiva la activa", async ({ page }) => {
+  // Siembra dos sesiones antes de cargar la app.
+  await page.addInitScript(() => {
+    const sessions = [
+      { id: "s1", title: "Primera", model: "glm-5.3", createdAt: 1, updatedAt: 1, messages: [] },
+      { id: "s2", title: "Segunda", model: "glm-5.3", createdAt: 2, updatedAt: 2, messages: [] },
+    ];
+    localStorage.setItem("sessions:v1", JSON.stringify({ version: 1, sessions }));
+  });
+  await page.goto("/es/chat");
+
+  // Al cargar queda activa la primera sesión.
+  const first = page.locator("li", { hasText: "Primera" });
+  const second = page.locator("li", { hasText: "Segunda" });
+  await expect(first).toHaveAttribute("aria-current", "true");
+
+  // Clic en la fila inactiva: pasa a ser la activa (destacada).
+  await second.click();
+  await expect(second).toHaveAttribute("aria-current", "true");
+  await expect(second).toHaveClass(/text-primary/);
+  await expect(first).not.toHaveAttribute("aria-current", "true");
+});
+
 test("envía un mensaje, recibe respuesta y la sesión persiste al recargar", async ({ page }) => {
   await page.goto("/es/chat");
 

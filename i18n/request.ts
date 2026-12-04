@@ -14,9 +14,7 @@ function mergeMessages(
     const current = merged[key];
     const next = override[key];
     merged[key] =
-      typeof current === "object" && typeof next === "object"
-        ? mergeMessages(current, next)
-        : next;
+      typeof current === "object" && typeof next === "object" ? mergeMessages(current, next) : next;
   }
   return merged;
 }

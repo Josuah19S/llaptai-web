@@ -3,12 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 // Valores del contrato POST /dictionary.
@@ -41,7 +36,7 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-11 items-center rounded-[3px] border px-3 text-[0.66rem] font-bold uppercase tracking-[0.06em]",
+        "inline-flex min-h-11 items-center rounded-[3px] border px-3 text-[0.68rem] font-bold uppercase tracking-[0.08em]",
         active
           ? "border-primary bg-primary text-primary-foreground"
           : "border-border bg-card text-muted-foreground",
@@ -63,8 +58,7 @@ export function SearchFilters({
   const [open, setOpen] = useState(false);
 
   // Pos es opcional: pulsar el chip activo lo deselecciona.
-  const togglePos = (pos: Pos) =>
-    onChange({ ...value, pos: value.pos === pos ? null : pos });
+  const togglePos = (pos: Pos) => onChange({ ...value, pos: value.pos === pos ? null : pos });
 
   const groups = (
     <div className="grid gap-2.5">

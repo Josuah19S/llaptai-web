@@ -29,6 +29,24 @@ test("traduce texto y muestra el resultado y el banner experimental", async ({ p
   await expect(page.getByText("Resultado experimental")).toBeVisible();
 });
 
+test("cambiar el origen al idioma del destino intercambia la pareja (nunca jqr/jqr)", async ({
+  page,
+}) => {
+  await page.goto("/es/translate");
+
+  const source = page.locator('select[aria-label="Idioma de origen"]');
+  const target = page.locator('select[aria-label="Idioma de destino"]');
+
+  // El destino arranca en Jaqaru; elegir Jaqaru como origen debe mover el
+  // destino a Español (la pareja se intercambia, no queda jqr/jqr).
+  await expect(target).toHaveValue("jqr_Latn");
+  await source.selectOption({ label: "Jaqaru" });
+
+  await expect(source).toHaveValue("jqr_Latn");
+  await expect(target).toHaveValue("spa_Latn");
+  await expect(target.locator("option:checked")).toHaveText("Español");
+});
+
 test("muestra alternativas del diccionario para una palabra única", async ({ page }) => {
   await page.goto("/es/translate");
 

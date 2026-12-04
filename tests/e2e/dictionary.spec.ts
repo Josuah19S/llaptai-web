@@ -20,6 +20,20 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test("el botón limpiar vacía el input y desaparece", async ({ page }) => {
+  await page.goto("/es/dictionary");
+
+  const input = page.getByPlaceholder("Buscar lema…");
+  await input.fill("achka");
+
+  const clear = page.getByRole("button", { name: "Limpiar" });
+  await expect(clear).toBeVisible();
+  await clear.click();
+
+  await expect(input).toHaveValue("");
+  await expect(clear).toHaveCount(0);
+});
+
 test("busca lemas, renderiza una tarjeta por lema y muestra el estado vacío", async ({ page }) => {
   await page.goto("/es/dictionary");
 

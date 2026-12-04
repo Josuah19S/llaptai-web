@@ -19,7 +19,7 @@ function ExperimentalBanner() {
   return (
     <aside className="mb-4 border border-border bg-card">
       <div className="strip strip--zigzag" aria-hidden="true" />
-      <p className="m-0 px-3 py-2 text-[0.82rem] italic text-muted-foreground">
+      <p className="m-0 px-3 py-2 text-[0.78rem] italic text-muted-foreground">
         <span className="font-bold not-italic text-primary">{t("banner")}</span> — {t("bannerText")}
       </p>
     </aside>
@@ -31,8 +31,9 @@ export function TranslatorPanel() {
   const searchParams = useSearchParams();
   const [src, setSrc] = useState<Lang>("spa_Latn");
   const [tgt, setTgt] = useState<Lang>("jqr_Latn");
-  // Prellena desde ?q= (enlace del diccionario) en el primer render.
-  const [text, setText] = useState(() => searchParams.get("q") ?? "");
+  // Prellena desde ?q= (enlace del diccionario) en el primer render; el
+  // maxLength solo frena el tecleo, así que se recorta aquí también.
+  const [text, setText] = useState(() => searchParams.get("q")?.slice(0, MAX_CHARS) ?? "");
   const [resultSource, setResultSource] = useState("");
   const [translation, setTranslation] = useState<string | null>(null);
   const [latency, setLatency] = useState<number | null>(null);
@@ -45,13 +46,14 @@ export function TranslatorPanel() {
   const [flip, setFlip] = useState(false);
   const prefilled = useRef(false);
 
-  // Enlace desde el diccionario: traduce el lema una vez al montar.
+  // Enlace desde el diccionario: traduce el lema una vez al montar. El ?q=
+  // llega del diccionario (lema jaqaru), así que la dirección es jqr→es.
   useEffect(() => {
     if (prefilled.current) return;
-    const q = searchParams.get("q");
+    const q = searchParams.get("q")?.slice(0, MAX_CHARS);
     if (!q) return;
     prefilled.current = true;
-    void runTranslate(q);
+    void runTranslate(q, { src: "jqr_Latn", tgt: "spa_Latn" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
@@ -74,13 +76,19 @@ export function TranslatorPanel() {
     resetResult();
   }
 
-  async function runTranslate(raw: string) {
+  // dir fija la dirección de esta traducción (lema jaqaru desde el diccionario);
+  // sin dir usa la selección actual de los selects.
+  async function runTranslate(raw: string, dir?: { src: Lang; tgt: Lang }) {
     const value = raw.trim();
     if (!value) return;
+    if (dir) {
+      setSrc(dir.src);
+      setTgt(dir.tgt);
+    }
     setLoading(true);
     resetResult();
     try {
-      const res = await postTranslate({ text: value, src, tgt });
+      const res = await postTranslate({ text: value, src: dir?.src ?? src, tgt: dir?.tgt ?? tgt });
       setTranslation(res.translation);
       setLatency(res.latency_ms);
       setResultSource(value);
@@ -117,7 +125,8 @@ export function TranslatorPanel() {
 
   function translateLemma(lemma: string) {
     setText(lemma);
-    void runTranslate(lemma);
+    // Las alternativas del diccionario son lemas jaqaru: dirección jqr→es.
+    void runTranslate(lemma, { src: "jqr_Latn", tgt: "spa_Latn" });
   }
 
   return (
@@ -179,7 +188,7 @@ export function TranslatorPanel() {
               >
                 {t("translate")}
               </Button>
-              <span className="text-[0.7rem] tracking-[0.06em] text-muted-foreground">
+              <span className="text-[0.68rem] tracking-[0.08em] text-muted-foreground">
                 {text.length} / {MAX_CHARS}
               </span>
             </div>
@@ -208,7 +217,7 @@ export function TranslatorPanel() {
                   variant="link"
                   size="sm"
                   onClick={handleCopy}
-                  className="h-auto p-0 text-[0.7rem] font-bold uppercase tracking-[0.06em] underline"
+                  className="h-auto min-h-11 p-0 text-[0.68rem] font-bold uppercase tracking-[0.08em] underline"
                 >
                   {copied ? t("copied") : t("copy")}
                 </Button>
@@ -217,19 +226,23 @@ export function TranslatorPanel() {
                   variant="link"
                   size="sm"
                   onClick={() => setReportOpen(true)}
-                  className="h-auto p-0 text-[0.7rem] font-bold uppercase tracking-[0.06em] underline"
+                  className="h-auto min-h-11 p-0 text-[0.68rem] font-bold uppercase tracking-[0.08em] underline"
                 >
                   {t("reportError")}
                 </Button>
                 {latency !== null && (
-                  <span className="rounded-[3px] border border-border px-1.5 py-0.5 text-[0.66rem] tracking-[0.06em] text-muted-foreground">
+                  <span className="rounded-[3px] border border-border px-1.5 py-0.5 text-[0.68rem] tracking-[0.08em] text-muted-foreground">
                     {t("latency", { ms: latency })}
                   </span>
                 )}
               </div>
             )}
 
-            {reportSent && <p className="m-0 text-sm text-primary">{t("reportSuccess")}</p>}
+            {reportSent && (
+              <p role="status" className="m-0 text-sm text-primary">
+                {t("reportSuccess")}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -239,7 +252,7 @@ export function TranslatorPanel() {
         <section className="mt-6" aria-labelledby="alternatives-title">
           <h2
             id="alternatives-title"
-            className="mb-2 text-[0.82rem] font-bold uppercase tracking-[0.14em]"
+            className="mb-2 text-[0.78rem] font-bold uppercase tracking-[0.14em]"
           >
             {t("alternatives")}
           </h2>
@@ -251,13 +264,13 @@ export function TranslatorPanel() {
               >
                 <span className="font-semibold">{entry.jqr}</span>
                 <span className="text-muted-foreground">— {entry.esp}</span>
-                <span className="text-[0.66rem] font-bold uppercase tracking-[0.13em] text-accent">
+                <span className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-accent">
                   {entry.pos}
                 </span>
                 <button
                   type="button"
                   onClick={() => translateLemma(entry.jqr)}
-                  className="ml-auto min-h-11 text-[0.8rem] text-primary underline"
+                  className="ml-auto min-h-11 text-[0.78rem] text-primary underline"
                 >
                   {t("translate")}
                 </button>

@@ -22,12 +22,13 @@ Antes de cerrar un cambio: `npm run lint && npm run typecheck && npm test && npm
 ## Arquitectura
 
 ```
-app/                    # App Router
-  layout.tsx, page.tsx, globals.css
-  translate/, chat/     # rutas de las tres vistas
+app/
+  globals.css
+  [locale]/             # layout.tsx, page.tsx y rutas: translate/, chat/, dictionary/
 components/
   chat/ translate/ dictionary/ layout/ ui/   # ui/ = shadcn generado
-lib/                    # api.ts, sessions.ts, theme.ts, i18n/
+i18n/                   # routing.ts, navigation.ts, request.ts
+lib/                    # api.ts, sessions.ts, theme.ts, i18n/messages/
 hooks/                  # hooks de cliente (useSessions, ...)
 types/                  # tipos compartidos (contrato API)
 tests/                  # unit (Vitest) + e2e/ (Playwright)

@@ -1,9 +1,5 @@
 // Tipos compartidos del contrato con llaptai-backend.
 
-export type ApiErrorBody = {
-  error: { code: string; message: string; details?: unknown };
-};
-
 export type TranslateRequest = {
   text: string;
   src: "spa_Latn" | "jqr_Latn";

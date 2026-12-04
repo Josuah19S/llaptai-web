@@ -6,10 +6,8 @@
   "nav": {
     "translate": "Traductor",
     "chat": "Chat",
-    "dictionary": "Diccionario"
-  },
-  "common": {
-    "comingSoon": "Próximamente"
+    "dictionary": "Diccionario",
+    "ariaLabel": "Navegación principal"
   },
   "translate": {
     "overline": "Español — Jaqaru",
@@ -61,7 +59,6 @@
     "label": "Idioma"
   },
   "chat": {
-    "overline": "Asistente",
     "newSession": "Nueva sesión",
     "sessions": "Sesiones",
     "rename": "Renombrar",
@@ -84,12 +81,14 @@
       "generic": "No se pudo completar la operación. Intenta de nuevo.",
       "inputTooLong": "El mensaje supera los 1500 caracteres.",
       "storage": "No hay espacio para guardar las sesiones en este navegador."
-    }
+    },
+    "close": "Cerrar"
   },
   "dictionary": {
     "overline": "Lemas",
     "searchPlaceholder": "Buscar lema…",
     "search": "Buscar",
+    "clear": "Limpiar",
     "filters": "Filtros",
     "done": "Listo",
     "labels": {

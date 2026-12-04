@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ApiError, getModels, postChat } from "@/lib/api";
 import { MAX_HISTORY } from "@/lib/sessions";
 import type { Session } from "@/types";
@@ -17,6 +17,7 @@ const MAX_CHARS = 1500;
 // Vista de chat: sidebar de sesiones + columna de mensajes + composer ancho.
 export function ChatWindow() {
   const t = useTranslations("chat");
+  const locale = useLocale();
   const {
     sessions,
     activeId,
@@ -91,7 +92,11 @@ export function ChatWindow() {
       .map(({ role, content: c }) => ({ role, content: c }));
 
     try {
-      const res = await postChat({ messages: history, model: session.model || undefined });
+      const res = await postChat({
+        messages: history,
+        model: session.model || undefined,
+        locale,
+      });
       addMessage(session.id, { role: "assistant", content: res.reply, ts: Date.now() });
     } catch (err) {
       setErrorMsg(
@@ -160,18 +165,18 @@ export function ChatWindow() {
         {/* Composer ancho, estilo ChatGPT: botón dentro abajo-derecha. */}
         <div className="mt-2.5 border-t border-border pt-2.5">
           {storageError && (
-            <p role="alert" className="m-0 mb-1.5 text-[0.7rem] text-destructive">
+            <p role="alert" className="m-0 mb-1.5 text-[0.68rem] text-destructive">
               {t("errors.storage")}
             </p>
           )}
 
-          <label className="mb-1.5 flex items-center gap-1.5 text-[0.64rem] font-bold text-muted-foreground">
+          <label className="mb-1.5 flex items-center gap-1.5 text-[0.68rem] font-bold text-muted-foreground">
             <span>{t("model")}:</span>
             <select
               value={currentModel}
               onChange={(e) => activeId && setModel(activeId, e.target.value)}
               disabled={models.length === 0}
-              className="rounded-full border border-border bg-card px-2 py-1 text-[0.72rem] font-bold text-foreground"
+              className="rounded-full border border-border bg-card px-2 py-1 text-[0.78rem] font-bold text-foreground"
             >
               {models.length > 0 ? (
                 models.map((model) => (
@@ -207,7 +212,7 @@ export function ChatWindow() {
                 size="sm"
                 onClick={() => void handleSubmit()}
                 disabled={!text.trim() || pending}
-                className="h-10 rounded-full px-5"
+                className="min-h-11 rounded-full px-5"
               >
                 {t("send")}
               </Button>

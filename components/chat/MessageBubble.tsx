@@ -23,10 +23,15 @@ export function MessageBubble({ role, content }: { role: BubbleRole; content: st
       )}
       role={isError ? "alert" : undefined}
     >
-      <span className="mb-0.5 block text-[0.56rem] font-bold uppercase tracking-[0.16em] opacity-75">
+      <span className="mb-0.5 block text-[0.62rem] font-bold uppercase tracking-[0.14em] opacity-75">
         {isUser ? t("you") : t("assistant")}
       </span>
-      <p className={cn("m-0 whitespace-pre-wrap text-[0.95rem] leading-snug", isError && "text-destructive")}>
+      <p
+        className={cn(
+          "m-0 whitespace-pre-wrap text-[0.95rem] leading-snug",
+          isError && "text-destructive",
+        )}
+      >
         {content}
       </p>
     </div>

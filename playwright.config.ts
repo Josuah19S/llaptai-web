@@ -14,7 +14,11 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run build && npm run start -- -p 3100",
+    // En CI el build ya corrió en el job (evita construir dos veces); en local
+    // el webServer se encarga de todo.
+    command: process.env.CI
+      ? "npm run start -- -p 3100"
+      : "npm run build && npm run start -- -p 3100",
     url: "http://localhost:3100/es/translate",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

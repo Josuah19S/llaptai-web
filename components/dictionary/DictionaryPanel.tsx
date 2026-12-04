@@ -31,7 +31,8 @@ function ExampleDialog({ lemma, onClose }: { lemma: string; onClose: () => void 
     let cancelled = false;
     postGenerate({ lemma })
       .then((res) => {
-        if (!cancelled) setState({ status: "ready", example: res.example, latency: res.latency_ms });
+        if (!cancelled)
+          setState({ status: "ready", example: res.example, latency: res.latency_ms });
       })
       .catch((err) => {
         if (!cancelled) {
@@ -68,10 +69,10 @@ function ExampleDialog({ lemma, onClose }: { lemma: string; onClose: () => void 
         {state.status === "ready" && (
           <div className="grid gap-2">
             <p className="m-0 text-base font-semibold">{state.example}</p>
-            <p className="m-0 text-[0.82rem] italic text-muted-foreground">
+            <p className="m-0 text-[0.78rem] italic text-muted-foreground">
               {tTranslate("banner")} — {tTranslate("bannerText")}
             </p>
-            <span className="justify-self-start rounded-[3px] border border-border px-1.5 py-0.5 text-[0.66rem] tracking-[0.06em] text-muted-foreground">
+            <span className="justify-self-start rounded-[3px] border border-border px-1.5 py-0.5 text-[0.68rem] tracking-[0.08em] text-muted-foreground">
               {tTranslate("latency", { ms: state.latency })}
             </span>
           </div>
@@ -125,15 +126,35 @@ export function DictionaryPanel() {
   return (
     <div>
       <form onSubmit={handleSearch} className="flex gap-2.5">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("searchPlaceholder")}
-          aria-label={t("searchPlaceholder")}
-          className="min-h-11 flex-1 min-w-0 rounded-[3px] border border-border bg-card px-3 py-2 text-base font-semibold"
-        />
-        <Button type="submit" variant="outline" className="min-h-11" disabled={!query.trim() || loading}>
+        <div className="relative min-w-0 flex-1">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            maxLength={64}
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchPlaceholder")}
+            className="min-h-11 w-full rounded-[3px] border border-border bg-card py-2 pr-12 pl-3 text-base font-semibold"
+          />
+          {/* Limpiar: botón propio con glifo (el ✕ nativo de type=search no se
+              controla y renderiza como emoji en algunos SO). */}
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={t("clear")}
+              className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full text-base leading-none text-muted-foreground hover:text-foreground"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+        <Button
+          type="submit"
+          variant="outline"
+          className="min-h-11"
+          disabled={!query.trim() || loading}
+        >
           {t("search")}
         </Button>
       </form>
@@ -167,7 +188,7 @@ export function DictionaryPanel() {
             </p>
           ) : (
             <>
-              <p className="mt-3.5 text-[0.72rem] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+              <p className="mt-3.5 text-[0.78rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 {t("results", { count: total })}
               </p>
               <ul className="mt-2 grid list-none gap-2 p-0">
@@ -183,7 +204,7 @@ export function DictionaryPanel() {
                           {entry.esp}
                         </p>
                         {entry.pos && (
-                          <span className="text-[0.62rem] font-bold uppercase tracking-[0.13em] text-accent">
+                          <span className="text-[0.62rem] font-bold uppercase tracking-[0.12em] text-accent">
                             {entry.pos}
                           </span>
                         )}
@@ -191,14 +212,14 @@ export function DictionaryPanel() {
                       <div className="flex flex-wrap gap-3.5">
                         <Link
                           href={`/translate?q=${encodeURIComponent(entry.jqr)}`}
-                          className="inline-flex min-h-11 items-center text-[0.7rem] font-bold uppercase tracking-[0.06em] text-primary underline"
+                          className="inline-flex min-h-11 items-center text-[0.68rem] font-bold uppercase tracking-[0.08em] text-primary underline"
                         >
                           {t("actions.translate")}
                         </Link>
                         <button
                           type="button"
                           onClick={() => setExampleLemma(entry.jqr)}
-                          className="inline-flex min-h-11 items-center text-[0.7rem] font-bold uppercase tracking-[0.06em] text-primary underline"
+                          className="inline-flex min-h-11 items-center text-[0.68rem] font-bold uppercase tracking-[0.08em] text-primary underline"
                         >
                           {t("actions.example")}
                         </button>
@@ -209,7 +230,7 @@ export function DictionaryPanel() {
               </ul>
             </>
           )}
-          <p className="mt-3.5 text-[0.7rem] tracking-[0.04em] text-muted-foreground">
+          <p className="mt-3.5 text-[0.68rem] tracking-[0.08em] text-muted-foreground">
             {t("maxResults")}
           </p>
         </>

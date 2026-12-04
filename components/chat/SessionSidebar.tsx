@@ -60,7 +60,9 @@ export function SessionSidebar({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mb-1.5 self-start text-[0.7rem] font-bold uppercase tracking-[0.12em] text-primary underline md:hidden"
+        aria-expanded={open}
+        aria-controls="sessions-panel"
+        className="mb-1.5 min-h-11 self-start text-[0.68rem] font-bold uppercase tracking-[0.12em] text-primary underline md:hidden"
       >
         {t("sessions")}
       </button>
@@ -75,6 +77,7 @@ export function SessionSidebar({
       )}
 
       <aside
+        id="sessions-panel"
         aria-label={t("sessions")}
         className={cn(
           // Móvil: drawer fijo; desktop: columna en flujo bajo el header.
@@ -84,13 +87,13 @@ export function SessionSidebar({
         )}
       >
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="m-0 text-[0.82rem] font-bold uppercase tracking-[0.14em]">
+          <h2 className="m-0 text-[0.78rem] font-bold uppercase tracking-[0.14em]">
             {t("sessions")}
           </h2>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            aria-label={t("cancel")}
+            aria-label={t("close")}
             className="min-h-11 min-w-11 text-right text-muted-foreground md:hidden"
           >
             ✕
@@ -103,7 +106,7 @@ export function SessionSidebar({
             onCreate();
             setOpen(false);
           }}
-          className="mb-1.5 self-start text-[0.72rem] font-bold uppercase tracking-[0.04em] text-primary underline"
+          className="mb-1.5 min-h-11 self-start text-[0.78rem] font-bold uppercase tracking-[0.08em] text-primary underline"
         >
           + {t("newSession")}
         </button>
@@ -117,6 +120,7 @@ export function SessionSidebar({
                 onSelect(session.id);
                 setOpen(false);
               }}
+              aria-current={session.id === activeId || undefined}
               className={cn(
                 "flex cursor-pointer items-center gap-1 rounded px-2 py-1.5 hover:bg-muted",
                 session.id === activeId && "text-primary italic",
@@ -128,7 +132,7 @@ export function SessionSidebar({
                   onSelect(session.id);
                   setOpen(false);
                 }}
-                className="min-w-0 flex-1 truncate text-left text-[0.8rem] font-medium"
+                className="min-w-0 flex-1 truncate text-left text-[0.78rem] font-medium"
               >
                 {session.title || t("untitled")}
               </button>
@@ -139,7 +143,7 @@ export function SessionSidebar({
                   e.stopPropagation();
                   openRename(session);
                 }}
-                className="shrink-0 rounded p-1 text-muted-foreground hover:text-foreground"
+                className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded text-muted-foreground hover:text-foreground"
               >
                 ✎
               </button>
@@ -150,7 +154,7 @@ export function SessionSidebar({
                   e.stopPropagation();
                   setDialog({ type: "delete", id: session.id });
                 }}
-                className="shrink-0 rounded p-1 text-muted-foreground hover:text-destructive"
+                className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded text-muted-foreground hover:text-destructive"
               >
                 ✕
               </button>

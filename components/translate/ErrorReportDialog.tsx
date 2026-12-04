@@ -104,6 +104,7 @@ export function ErrorReportDialog({
               type="text"
               value={suggested}
               onChange={(e) => setSuggested(e.target.value)}
+              maxLength={512}
               className="min-h-11 w-full rounded-[3px] border border-border bg-background px-2.5 text-base"
             />
           </div>
@@ -119,6 +120,7 @@ export function ErrorReportDialog({
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              maxLength={512}
               className="min-h-20"
             />
           </div>

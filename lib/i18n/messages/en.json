@@ -6,10 +6,8 @@
   "nav": {
     "translate": "Translator",
     "chat": "Chat",
-    "dictionary": "Dictionary"
-  },
-  "common": {
-    "comingSoon": "Coming soon"
+    "dictionary": "Dictionary",
+    "ariaLabel": "Main navigation"
   },
   "translate": {
     "overline": "Spanish — Jaqaru",
@@ -61,7 +59,6 @@
     "label": "Language"
   },
   "chat": {
-    "overline": "Assistant",
     "newSession": "New session",
     "sessions": "Sessions",
     "rename": "Rename",
@@ -84,12 +81,14 @@
       "generic": "The operation could not be completed. Please try again.",
       "inputTooLong": "The message exceeds 1500 characters.",
       "storage": "There is no space to save sessions in this browser."
-    }
+    },
+    "close": "Close"
   },
   "dictionary": {
     "overline": "Lemmas",
     "searchPlaceholder": "Search a lemma…",
     "search": "Search",
+    "clear": "Clear",
     "filters": "Filters",
     "done": "Done",
     "labels": {

@@ -27,19 +27,28 @@ async function mockApi(page: Page) {
 
 // Regla del proyecto: bloquear solo violaciones críticas (WCAG AA).
 const VIEWS = ["/es/translate", "/es/chat", "/es/dictionary"] as const;
+const THEMES = ["light", "dark"] as const;
 
-for (const path of VIEWS) {
-  test(`sin violaciones críticas de accesibilidad en ${path}`, async ({ page }) => {
-    await mockApi(page);
-    await page.goto(path);
-    // El chat ya no tiene <h1> propio (header del shell): se espera al main.
-    await page.locator("main").waitFor();
+for (const theme of THEMES) {
+  for (const path of VIEWS) {
+    // Se preserva el nombre original de los tests en light; el dark se sufija.
+    const suffix = theme === "dark" ? " (dark)" : "";
+    test(`sin violaciones críticas de accesibilidad en ${path}${suffix}`, async ({ page }) => {
+      await mockApi(page);
+      // El script anti-FOUC del layout lee localStorage antes del paint.
+      if (theme === "dark") {
+        await page.addInitScript(() => localStorage.setItem("llaptai-theme", "dark"));
+      }
+      await page.goto(path);
+      // El chat ya no tiene <h1> propio (header del shell): se espera al main.
+      await page.locator("main").waitFor();
 
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
 
-    const critical = results.violations.filter((v) => v.impact === "critical");
-    expect(critical, JSON.stringify(critical, null, 2)).toEqual([]);
-  });
+      const critical = results.violations.filter((v) => v.impact === "critical");
+      expect(critical, JSON.stringify(critical, null, 2)).toEqual([]);
+    });
+  }
 }

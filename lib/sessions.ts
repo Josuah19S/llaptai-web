@@ -9,7 +9,7 @@ export const MAX_MESSAGES = 100;
 // El backend trunca el historial a 20 mensajes por petición.
 export const MAX_HISTORY = 20;
 
-export type ChatEntry = Session["messages"][number];
+type ChatEntry = Session["messages"][number];
 
 // Estado serializado en localStorage. La versión permite migrar el formato.
 type SessionsState = { version: 1; sessions: Session[] };
@@ -28,14 +28,24 @@ function newId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-// Carga defensiva: JSON inválido, ausente o sin forma esperada → lista vacía.
+// Carga defensiva: JSON inválido, ausente, versión inesperada o sesiones sin
+// la forma correcta → se descartan (un JSON corrupto pero parseable no debe
+// crashear la vista con .map sobre undefined).
 export function loadSessions(): Session[] {
   if (typeof localStorage === "undefined") return [];
   try {
     const raw = localStorage.getItem(SESSIONS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Partial<SessionsState> | null;
-    return Array.isArray(parsed?.sessions) ? parsed.sessions : [];
+    if (parsed?.version !== 1 || !Array.isArray(parsed.sessions)) return [];
+    return parsed.sessions.filter(
+      (s) =>
+        s !== null &&
+        typeof s === "object" &&
+        typeof s.id === "string" &&
+        typeof s.title === "string" &&
+        Array.isArray(s.messages),
+    ) as Session[];
   } catch {
     return [];
   }
