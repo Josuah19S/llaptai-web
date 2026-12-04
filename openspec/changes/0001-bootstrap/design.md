@@ -18,7 +18,7 @@ Streaming, auth de usuarios, PWA/offline, EN/JQR como pares de traducción, lect
 
 ### Decision: mockups como puerta (grupo 0 de tareas)
 
-3 alternativas de diseño **navegables** en HTML estático (`mockups/`), cada una con las 3 vistas (Traductor/Chat/Diccionario) enlazadas, tokens del tema, mobile-first 360px + desktop y light/dark, en 3 direcciones genuinamente distintas (p. ej. minimalista editorial / textilería de Yauyos marcada / app móvil nativa). El autor revisa las 3 en el navegador y elige (o pide una mezcla); la elección y su justificación se registran aquí antes de implementar. La UI se construye fiel al mockup elegido; los mockups quedan en el repo como evidencia de diseño para la tesis.
+3 alternativas de diseño **navegables** en HTML estático (`mockups/`), cada una con las 3 vistas (Traductor/Chat/Diccionario) enlazadas, tokens del tema, mobile-first 360px + desktop y light/dark, en 3 direcciones genuinamente distintas (p. ej. minimalista editorial / textilería de Yauyos marcada / app móvil nativa). El autor revisa las 3 en el navegador y elige (o pide una mezcla); la elección y su justificación se registran aquí antes de implementar. La UI se construye fiel al mockup elegido; por decisión final del autor, los mockups NO se suben al repo: permanecen en local como evidencia de diseño para la tesis (`mockups/` en `.gitignore`).
 
 ### Decision: sesiones solo en localStorage
 
@@ -43,3 +43,9 @@ La interfaz en jaqaru es parte del valor de la tesis, pero la cobertura de tradu
 ### Decision: tokens CSS del tema como fuente de verdad
 
 Las variables del prompt maestro (§7) se convierten a HSL para shadcn/ui en `globals.css`; los mockups usan las mismas variables, así la dirección elegida se traslada 1:1 a la implementación.
+
+### Decision: dirección de diseño elegida — C (fusión editorial + textil)
+
+El autor revisó las 3 alternativas navegables y eligió la **C: fusión editorial + textil**. Justificación: combina la legibilidad y sobriedad del lenguaje editorial (serif, líneas finas, blanco generoso, rojo como acento puntual) con los motivos textiles **reales** del pueblo jaqaru como acentos sutiles — el equilibrio exacto que pide el prompt maestro §7 ("motivos textiles sutiles, no recargados"). Los patrones SVG provienen de la investigación sobre la vestimenta real documentada en `tesoro-nombres-jaqaru.pdf` (faja de rombos de la wak'a, franjas de la manta colorada milak kacxa, greca escalonada del q'aqnushu) y se dosifican en solo 3 ubicaciones: banda bajo el header (7px), zigzag en el borde del banner experimental (4px) y franja al pie (6px).
+
+El diseño se refinó en 5 rondas de feedback del autor: (1) traductor con estructura tipo Google Translate y chat tipo LLMs famosos; (2) escala compacta con el historial de mensajes como protagonista del chat; (3) diccionario con una tarjeta por fila; (4) desaturación del uso del color (aprendizaje de la ronda sobre B, aplicado por consistencia); (5) sidebar de sesiones anclado al lateral a todo el alto en desktop y composer extendido a lo ancho. La implementación debe ser fiel a esta versión final del mockup C.

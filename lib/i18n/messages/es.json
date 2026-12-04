@@ -1,0 +1,131 @@
+{
+  "app": {
+    "title": "LlaptAI",
+    "description": "Revitalización digital de la lengua jaqaru"
+  },
+  "nav": {
+    "translate": "Traductor",
+    "chat": "Chat",
+    "dictionary": "Diccionario"
+  },
+  "common": {
+    "comingSoon": "Próximamente"
+  },
+  "translate": {
+    "overline": "Español — Jaqaru",
+    "placeholder": "Escribe el texto a traducir…",
+    "translate": "Traducir",
+    "translating": "Traduciendo…",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "reportError": "Reportar error",
+    "reportSuccess": "¡Gracias! Tu reporte fue enviado.",
+    "banner": "Resultado experimental",
+    "bannerText": "verificar con hablantes o lingüistas.",
+    "alternatives": "Alternativas del diccionario",
+    "latency": "{ms} ms",
+    "sourceLanguage": "Idioma de origen",
+    "targetLanguage": "Idioma de destino",
+    "swap": "Intercambiar idiomas",
+    "languages": {
+      "es": "Español",
+      "jqr": "Jaqaru"
+    },
+    "errorTypes": {
+      "ortografia": "Ortografía",
+      "sufijacion": "Sufijación",
+      "vocabulario": "Vocabulario",
+      "sentido": "Sentido"
+    },
+    "dialog": {
+      "title": "Reportar error",
+      "errorType": "Tipo de error",
+      "suggested": "Traducción sugerida (opcional)",
+      "notes": "Notas (opcional)",
+      "cancel": "Cancelar",
+      "submit": "Enviar"
+    },
+    "errors": {
+      "inputTooLong": "El texto supera los 512 caracteres.",
+      "generic": "No se pudo completar la operación. Intenta de nuevo.",
+      "rateLimited": "Alcanzaste el límite de reportes (5 por minuto). Espera un momento."
+    }
+  },
+  "theme": {
+    "toggle": "Cambiar tema"
+  },
+  "locale": {
+    "es": "Español",
+    "en": "English",
+    "jqr": "Jaqaru",
+    "label": "Idioma"
+  },
+  "chat": {
+    "overline": "Asistente",
+    "newSession": "Nueva sesión",
+    "sessions": "Sesiones",
+    "rename": "Renombrar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "confirmDelete": "¿Eliminar esta sesión? Esta acción no se puede deshacer.",
+    "placeholder": "Escribe un mensaje…",
+    "send": "Enviar",
+    "enterHint": "Enter envía · Shift+Enter salto de línea",
+    "counter": "{n} / {max}",
+    "model": "Modelo",
+    "modelDefault": "predeterminado",
+    "typing": "Escribiendo…",
+    "you": "Tú",
+    "assistant": "LlaptAI",
+    "empty": "Escribe un mensaje para comenzar.",
+    "untitled": "Nueva sesión",
+    "errors": {
+      "generic": "No se pudo completar la operación. Intenta de nuevo.",
+      "inputTooLong": "El mensaje supera los 1500 caracteres.",
+      "storage": "No hay espacio para guardar las sesiones en este navegador."
+    }
+  },
+  "dictionary": {
+    "overline": "Lemas",
+    "searchPlaceholder": "Buscar lema…",
+    "search": "Buscar",
+    "filters": "Filtros",
+    "done": "Listo",
+    "labels": {
+      "category": "Categoría",
+      "mode": "Modo",
+      "direction": "Dirección"
+    },
+    "pos": {
+      "s": "Sustantivo",
+      "v": "Verbo",
+      "adj": "Adjetivo",
+      "suf": "Sufijo",
+      "pref": "Prefijo"
+    },
+    "mode": {
+      "exact": "Exacto",
+      "fuzzy": "Fuzzy"
+    },
+    "direction": {
+      "jqrToEs": "JQR → ES",
+      "esToJqr": "ES → JQR"
+    },
+    "results": "{count, plural, one {# resultado} other {# resultados}}",
+    "noResults": "Sin resultados para «{query}»",
+    "maxResults": "Máximo 20 resultados por búsqueda",
+    "actions": {
+      "translate": "Traducir",
+      "example": "Ejemplo"
+    },
+    "exampleDialog": {
+      "title": "Ejemplo de uso",
+      "loading": "Generando ejemplo…",
+      "close": "Cerrar"
+    },
+    "errors": {
+      "generic": "No se pudo completar la operación. Intenta de nuevo."
+    }
+  }
+}

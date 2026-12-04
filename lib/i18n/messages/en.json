@@ -1,0 +1,131 @@
+{
+  "app": {
+    "title": "LlaptAI",
+    "description": "Digital revitalization of the jaqaru language"
+  },
+  "nav": {
+    "translate": "Translator",
+    "chat": "Chat",
+    "dictionary": "Dictionary"
+  },
+  "common": {
+    "comingSoon": "Coming soon"
+  },
+  "translate": {
+    "overline": "Spanish — Jaqaru",
+    "placeholder": "Type the text to translate…",
+    "translate": "Translate",
+    "translating": "Translating…",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "reportError": "Report an error",
+    "reportSuccess": "Thanks! Your report was sent.",
+    "banner": "Experimental result",
+    "bannerText": "verify with speakers or linguists.",
+    "alternatives": "Dictionary alternatives",
+    "latency": "{ms} ms",
+    "sourceLanguage": "Source language",
+    "targetLanguage": "Target language",
+    "swap": "Swap languages",
+    "languages": {
+      "es": "Spanish",
+      "jqr": "Jaqaru"
+    },
+    "errorTypes": {
+      "ortografia": "Spelling",
+      "sufijacion": "Suffixation",
+      "vocabulario": "Vocabulary",
+      "sentido": "Meaning"
+    },
+    "dialog": {
+      "title": "Report an error",
+      "errorType": "Error type",
+      "suggested": "Suggested translation (optional)",
+      "notes": "Notes (optional)",
+      "cancel": "Cancel",
+      "submit": "Send"
+    },
+    "errors": {
+      "inputTooLong": "The text exceeds 512 characters.",
+      "generic": "The operation could not be completed. Please try again.",
+      "rateLimited": "You reached the report limit (5 per minute). Please wait a moment."
+    }
+  },
+  "theme": {
+    "toggle": "Toggle theme"
+  },
+  "locale": {
+    "es": "Spanish",
+    "en": "English",
+    "jqr": "Jaqaru",
+    "label": "Language"
+  },
+  "chat": {
+    "overline": "Assistant",
+    "newSession": "New session",
+    "sessions": "Sessions",
+    "rename": "Rename",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Delete this session? This action cannot be undone.",
+    "placeholder": "Type a message…",
+    "send": "Send",
+    "enterHint": "Enter sends · Shift+Enter for a new line",
+    "counter": "{n} / {max}",
+    "model": "Model",
+    "modelDefault": "default",
+    "typing": "Typing…",
+    "you": "You",
+    "assistant": "LlaptAI",
+    "empty": "Type a message to get started.",
+    "untitled": "New session",
+    "errors": {
+      "generic": "The operation could not be completed. Please try again.",
+      "inputTooLong": "The message exceeds 1500 characters.",
+      "storage": "There is no space to save sessions in this browser."
+    }
+  },
+  "dictionary": {
+    "overline": "Lemmas",
+    "searchPlaceholder": "Search a lemma…",
+    "search": "Search",
+    "filters": "Filters",
+    "done": "Done",
+    "labels": {
+      "category": "Category",
+      "mode": "Mode",
+      "direction": "Direction"
+    },
+    "pos": {
+      "s": "Noun",
+      "v": "Verb",
+      "adj": "Adjective",
+      "suf": "Suffix",
+      "pref": "Prefix"
+    },
+    "mode": {
+      "exact": "Exact",
+      "fuzzy": "Fuzzy"
+    },
+    "direction": {
+      "jqrToEs": "JQR → ES",
+      "esToJqr": "ES → JQR"
+    },
+    "results": "{count, plural, one {# result} other {# results}}",
+    "noResults": "No results for “{query}”",
+    "maxResults": "Maximum 20 results per search",
+    "actions": {
+      "translate": "Translate",
+      "example": "Example"
+    },
+    "exampleDialog": {
+      "title": "Usage example",
+      "loading": "Generating example…",
+      "close": "Close"
+    },
+    "errors": {
+      "generic": "The operation could not be completed. Please try again."
+    }
+  }
+}
